@@ -58,8 +58,6 @@ ParrelSync has been tested with the following Unity version. However, it should 
 * *6000.3.29f1 LTS*
 * *6000.0.85f2 LTS*
 * *2022.3.56f1 LTS*
-* *2021.3.29f1 LTS*
-* *2020.3.1f1 LTS*
 
 
 ## APIs
