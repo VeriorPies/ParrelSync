@@ -37,14 +37,19 @@ https://github.com/VeriorPies/ParrelSync.git?path=/ParrelSync
   
 ![UPM_Image](https://github.com/VeriorPies/ParrelSync/raw/master/Images/UPM_1.png?raw=true) ![UPM_Image2](https://github.com/VeriorPies/ParrelSync/raw/master/Images/UPM_2.png?raw=true)
   
-or by adding 
+Alternatively, add the following to the `Packages/manifest.json` file:
 
 ```
 "com.veriorpies.parrelsync": "https://github.com/VeriorPies/ParrelSync.git?path=/ParrelSync"
 ``` 
 
-to the `Packages/manifest.json` file 
+To try upcoming features and bug fixes before they are officially released, use the ***preview*** branch instead:
 
+```
+https://github.com/VeriorPies/ParrelSync.git?path=/ParrelSync#preview
+```
+
+Please note that preview versions may be less stable. Feedback and bug reports are welcome!
 
 ## Supported Platform
 Currently, ParrelSync supports Windows, macOS and Linux editors.  
@@ -53,8 +58,6 @@ ParrelSync has been tested with the following Unity version. However, it should 
 * *6000.3.29f1 LTS*
 * *6000.0.85f2 LTS*
 * *2022.3.56f1 LTS*
-* *2021.3.29f1 LTS*
-* *2020.3.1f1 LTS*
 
 
 ## APIs
