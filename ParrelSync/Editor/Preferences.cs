@@ -46,8 +46,49 @@ namespace ParrelSync
             valueCache = null;
         }
     }
-    
-    
+
+    /// <summary>
+    /// To add value caching for <see cref="EditorPrefs"/> functions
+    /// </summary>
+    public class IntPreference
+    {
+        public string key { get; private set; }
+        public int defaultValue { get; private set; }
+        public IntPreference(string key, int defaultValue)
+        {
+            this.key = key;
+            this.defaultValue = defaultValue;
+        }
+
+        private int? valueCache = null;
+
+        public int Value
+        {
+            get
+            {
+                if (valueCache == null)
+                    valueCache = EditorPrefs.GetInt(key, defaultValue);
+
+                return (int)valueCache;
+            }
+            set
+            {
+                if (valueCache == value)
+                    return;
+
+                EditorPrefs.SetInt(key, value);
+                valueCache = value;
+                Debug.Log("Editor preference updated. key: " + key + ", value: " + value);
+            }
+        }
+
+        public void ClearValue()
+        {
+            EditorPrefs.DeleteKey(key);
+            valueCache = null;
+        }
+    }
+
     /// <summary>
     /// To add value caching for <see cref="EditorPrefs"/> functions
     /// </summary>
@@ -108,6 +149,13 @@ namespace ParrelSync
         public static BoolPreference AssetModPref = new BoolPreference("ParrelSync_DisableClonesAssetSaving", true);
 
         /// <summary>
+        /// If <see cref="AssetModPref"/> is enabled, show the popup warning or just log to console?
+        /// Map to the indices of the <see cref="AssetModPopupWarningOptions"/> array
+        /// </summary>
+        public static IntPreference AssetModPopupWarningPref = new IntPreference("ParrelSync_ShowClonesAssetSavingPopupWarning", 0);
+        public static readonly string[] AssetModPopupWarningOptions = { "Show a warning pop-up every time", "Log to Console only" };
+
+        /// <summary>
         /// In addition of checking the existence of UnityLockFile, 
         /// also check is the is the UnityLockFile being opened.
         /// </summary>
@@ -136,10 +184,14 @@ namespace ParrelSync
 
             AssetModPref.Value = EditorGUILayout.ToggleLeft(
                 new GUIContent(
-                    "(recommended) Disable asset saving in clone editors- require re-open clone editors",
+                    "(recommended) Disable asset saving in clone editors - require re-open clone editors",
                     "Disable asset saving in clone editors so all assets can only be modified from the original project editor"
                 ),
                 AssetModPref.Value);
+
+            if (AssetModPref.Value) {
+               DrawAssetModWarningOptions();
+            }
 
             if (Application.platform == RuntimePlatform.WindowsEditor)
             {
@@ -205,11 +257,29 @@ namespace ParrelSync
             if (GUILayout.Button("Reset to default"))
             {
                 AssetModPref.ClearValue();
+                AssetModPopupWarningPref.ClearValue();
                 AlsoCheckUnityLockFileStaPref.ClearValue();
                 OptionalSymbolicLinkFolders.ClearStoredValue();
                 Debug.Log("Editor preferences cleared");
             }
             GUILayout.EndVertical();
+        }
+
+        private static void DrawAssetModWarningOptions()
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(20f);
+
+                GUILayout.Label("When saving is blocked: ",
+                    EditorStyles.label, GUILayout.ExpandWidth(false));
+
+                int current = AssetModPopupWarningPref.Value;
+                int selected = EditorGUILayout.Popup(current, AssetModPopupWarningOptions);
+
+                if (selected != current)
+                    AssetModPopupWarningPref.Value = selected;
+            }
         }
     }
 }
